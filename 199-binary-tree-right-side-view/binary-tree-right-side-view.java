@@ -13,48 +13,44 @@
  *     }
  * }
  */
-
-
 class Solution {
-    static class Pair{
-        TreeNode node;
-        int row;
-
-        Pair(TreeNode node, int col){
-            this.node = node;
-            this.row = col;
-        }
-    }
     public List<Integer> rightSideView(TreeNode root) {
-        // code here
-        List<Integer> list = new ArrayList<>();
-        if(root == null) return list;
+        if(root == null) return new ArrayList<>();
+        List<List<Integer>> list = new ArrayList<>();
+        Queue<TreeNode> q = new LinkedList<>();
+        List<Integer> l = new ArrayList<>();
 
-        Queue<Pair> q = new LinkedList<>();
-        Map<Integer,Integer> map = new HashMap<>();
-
-        q.offer(new Pair(root,0));
-
+        q.offer(root);
+        q.offer(null);
         while(!q.isEmpty()){
+          TreeNode currNode = q.poll();
+          if(currNode == null){
+            list.add(new ArrayList<>(l));
+            l = new ArrayList<>();
 
-            Pair p = q.poll();
-            TreeNode node = p.node;
-            int row = p.row;
-
-            map.put(row,node.val);
-
-            if(node.left != null){
-                q.offer(new Pair(node.left, row+1));
+            if(q.isEmpty()) break;
+            else{
+                q.offer(null);
             }
+          }else{
+            l.add(currNode.val);
+          
 
-            if(node.right != null){
-                q.offer(new Pair(node.right,row+1));
+            if(currNode.left != null){
+                q.offer(currNode.left);
             }
+            if(currNode.right != null){
+                q.offer(currNode.right);
+            }
+          }
         }
 
-        list.addAll(map.values());
+        List<Integer> res = new ArrayList<>();
 
-        return list;
+        for(List<Integer> a: list){
+            res.add(a.get(a.size()-1));
+        }
+
+        return res;
     }
 }
-    
