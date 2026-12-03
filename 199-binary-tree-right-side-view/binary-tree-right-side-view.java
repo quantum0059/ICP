@@ -15,25 +15,26 @@
  */
 class Solution {
     public List<Integer> rightSideView(TreeNode root) {
-        if(root == null) return new ArrayList<>();
-        List<List<Integer>> list = new ArrayList<>();
-        Queue<TreeNode> q = new LinkedList<>();
-        List<Integer> l = new ArrayList<>();
+        List<Integer> res = new ArrayList<>();
+        
+        if(root == null) return res;
 
+        Queue<TreeNode> q = new LinkedList<>();
+       
         q.offer(root);
         q.offer(null);
+        int lastNode = -1;
         while(!q.isEmpty()){
           TreeNode currNode = q.poll();
           if(currNode == null){
-            list.add(new ArrayList<>(l));
-            l = new ArrayList<>();
+            res.add(lastNode);
 
             if(q.isEmpty()) break;
             else{
                 q.offer(null);
             }
           }else{
-            l.add(currNode.val);
+            lastNode = currNode.val;
           
 
             if(currNode.left != null){
@@ -43,12 +44,6 @@ class Solution {
                 q.offer(currNode.right);
             }
           }
-        }
-
-        List<Integer> res = new ArrayList<>();
-
-        for(List<Integer> a: list){
-            res.add(a.get(a.size()-1));
         }
 
         return res;
