@@ -8,55 +8,56 @@
  * }
  */
 class Solution {
-    static void parent_Tracker(TreeNode root, Map<TreeNode, TreeNode> map){
-        Queue<TreeNode> q= new LinkedList<>();
-
-        q.add(root);
-        while(!q.isEmpty()){
-            TreeNode curr = q.poll();
-            if(curr.left!=null){
-                q.add(curr.left);
-                map.put(curr.left, curr);
-            }
-            if(curr.right!=null){
-                q.add(curr.right);
-                map.put(curr.right, curr);
-            }
+    static class Pair{
+        int dis;
+        TreeNode node ;
+        Pair(int dis, TreeNode node){
+            this.dis = dis;
+            this.node = node;
         }
     }
-    public List<Integer> distanceK(TreeNode root, TreeNode target, int k) {
-        Map<TreeNode, TreeNode> parent = new HashMap<>();
-        parent_Tracker(root, parent);
-        Map<TreeNode, Boolean> map = new HashMap<>();
-        Queue<TreeNode> q = new LinkedList<>();
-        q.add(target);
-        map.put(target, true);
-        int currLvl = 0;
-        while(!q.isEmpty()){
-            int size = q.size();
-            if(currLvl == k) break;
-            currLvl++;
-            for(int i=0;i<size;i++){
-                TreeNode node = q.poll();
-                if(node.left!=null && map.get(node.left) == null){
-                    q.add(node.left);
-                    map.put(node.left, true);
-                }
-                if(node.right!=null && map.get(node.right) == null){
-                    q.add(node.right);
-                    map.put(node.right, true);
-                }
-                if(parent.get(node) != null && map.get(parent.get(node))==null){
-                    q.add(parent.get(node));
-                    map.put(parent.get(node), true);
-                }
-            }
-        }
-        List<Integer> list = new ArrayList<>();
-        while(!q.isEmpty()){
-            list.add(q.poll().val);
-        }
+    void mapMaker(TreeNode root, HashMap<TreeNode, TreeNode> map, TreeNode parent){
+         if(root == null) return ;
 
-        return list;
+         map.put(root, parent);
+         mapMaker(root.left, map, root);
+         mapMaker(root.right, map, root);
+    }
+    public List<Integer> distanceK(TreeNode root, TreeNode target, int k) {
+      HashMap<TreeNode, TreeNode> map = new HashMap<>();
+      List<Integer> list = new ArrayList<>();
+
+      mapMaker(root, map, null);
+
+      Queue<Pair> q = new LinkedList<>();
+      HashSet<TreeNode> set = new HashSet<>();
+      q.add(new Pair(0, target));
+      set.add(target);
+      while(!q.isEmpty()){
+         Pair p = q.poll();
+
+         int dis = p.dis;
+         TreeNode node = p.node;
+
+         if(dis == k){
+            list.add(node.val);
+         } else{
+            TreeNode parent = map.get(node);
+            if(parent != null && !set.contains(parent)){ 
+                q.add(new Pair(dis+1, parent));
+                set.add(parent);
+            }
+            if(node.left != null && !set.contains(node.left)){
+                set.add(node.left);
+                q.add(new Pair(dis+1, node.left));
+            }
+            if(node.right != null && !set.contains(node.right)){
+                set.add(node.right);
+                q.add(new Pair(dis+1, node.right));
+            }
+         }
+
+      }   
+      return list;
     }
 }
