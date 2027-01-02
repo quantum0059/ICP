@@ -4,8 +4,8 @@ class Solution {
         int secondMax = Integer.MIN_VALUE;
 
         for(char c: s.toCharArray()){
-            if(Character.isDigit(c)){
-                int x = Integer.parseInt(String.valueOf(c));
+            if(c >= '0' && c <= '9'){
+                int x =c - '0';
 
                 if(x>max){
                     secondMax = max;
